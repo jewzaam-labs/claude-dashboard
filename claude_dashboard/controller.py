@@ -494,8 +494,14 @@ class AppController:
             return
         import signal
 
-        signal.signal(signal.SIGUSR1, lambda *_: setattr(self, "_toggle_requested", True))
-        signal.signal(signal.SIGUSR2, lambda *_: setattr(self, "_search_requested", True))
+        signal.signal(
+            signal.SIGUSR1,  # type: ignore[attr-defined]
+            lambda *_: setattr(self, "_toggle_requested", True),
+        )
+        signal.signal(
+            signal.SIGUSR2,  # type: ignore[attr-defined]
+            lambda *_: setattr(self, "_search_requested", True),
+        )
 
         # ponytail: poll a flag instead of touching Tk from the handler. Tcl
         # blocks in select(), so Python only runs the handler when a timer
@@ -1937,7 +1943,7 @@ class AppController:
             return
         logger.info("sandbox rename completed dir=%s new=%s", sandbox_dir, new_name)
         if reopen:
-            new_dir = str(Path(sandbox_dir).parent / new_name)
+            new_dir = (Path(sandbox_dir).parent / new_name).as_posix()
             self._root.after(0, lambda: self._launch_vscode(folder=new_dir))
 
     def _show_rename_error(self, detail: str) -> None:
