@@ -83,8 +83,14 @@ def _extract_prompts(results: list[dict], *, key: str, max_chars: int) -> dict[s
             logger.debug("loki stream %s=%s: skipping /login", key, match_val)
             continue
         prompts[match_val] = _truncate(prompt_text, max_chars=max_chars)
-        logger.debug("loki prompt %s=%s text=%s", key, match_val, prompts[match_val][:60])
+        logger.debug("loki prompt %s=%s len=%d", key, match_val, len(prompts[match_val]))
     return prompts
+
+
+def _logql_regex_alternation(values: list[str]) -> str:
+    """Join values into a regex alternation safe inside a LogQL double-quoted string."""
+    joined = "|".join(re.escape(v) for v in values)
+    return joined.replace("\\", "\\\\").replace('"', '\\"')
 
 
 def poll_last_prompts(
@@ -110,7 +116,7 @@ def poll_last_prompts(
         query = (
             '{service_name =~ "claude-code|codex-hook-observer"}'
             ' | event_name =~ "user_prompt|codex.hook.UserPromptSubmit"'
-            f' | session_id =~ "{"|".join(session_ids)}"'
+            f' | session_id =~ "{_logql_regex_alternation(session_ids)}"'
         )
         logger.debug("loki session query: %s", query)
         try:
@@ -124,7 +130,7 @@ def poll_last_prompts(
         query = (
             '{service_name =~ "claude-code|codex-hook-observer"}'
             ' | event_name =~ "user_prompt|codex.hook.UserPromptSubmit"'
-            f' | sandbox_source =~ "{"|".join(sandbox_sources)}"'
+            f' | sandbox_source =~ "{_logql_regex_alternation(sandbox_sources)}"'
         )
         logger.debug("loki sandbox query: %s", query)
         try:
@@ -157,7 +163,7 @@ def _query_loki(*, loki_url: str, query: str, limit: int = 100) -> list[dict]:
             raw = resp.read()
             data = json.loads(raw)
             if data.get("status") != "success":
-                logger.debug("loki query status=%s data=%s", data.get("status"), raw[:200])
+                logger.debug("loki query status=%s", data.get("status"))
                 return []
             result = data.get("data", {}).get("result", [])
             logger.debug("loki HTTP success: %d streams", len(result))

@@ -977,7 +977,7 @@ class MainWindow:
                 logger.debug("tooltip: pid=%d pointer left before display", pid)
                 self._tooltip_pid = None
                 return
-            logger.debug("tooltip: showing pid=%d text=%s", pid, text[:60])
+            logger.debug("tooltip: showing pid=%d len=%d", pid, len(text))
             tip = tk.Toplevel(self._window)
             tip.withdraw()
             tip.overrideredirect(True)
