@@ -300,11 +300,10 @@ def _upgrade_unknown_via_vscode_title(cwd: str, container: ContainerInfo) -> Con
         container.window_handle = hwnd
         container.window_title = title
         logger.info(
-            "UNKNOWN upgraded to VSCODE via title match cwd=%s hwnd=%d pid=%d title=%r",
+            "UNKNOWN upgraded to VSCODE via title match cwd=%s hwnd=%d pid=%d",
             cwd,
             hwnd,
             pid,
-            title[:120],
         )
     elif len(matches) > 1:
         logger.info(

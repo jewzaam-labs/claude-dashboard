@@ -669,6 +669,9 @@ def read_sandbox_repos(*, sandbox_dir: str) -> list[str]:
         if repo_name in ("", ".", "..") or "/" in repo_name or "\\" in repo_name:
             continue
         repo_dir = Path(sandbox_dir) / repo_name
+        # Drive-qualified names ("C:foo") replace the base on Windows; require a direct child.
+        if repo_dir.parent != Path(sandbox_dir) or repo_dir.name != repo_name:
+            continue
         if repo_dir.is_dir():
             result.append(str(repo_dir))
     return result
