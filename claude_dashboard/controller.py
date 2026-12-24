@@ -588,7 +588,7 @@ class AppController:
     def _end_tick(self, *, error: Exception | None = None) -> None:
         self._tick_in_flight = False
         if error is not None:
-            logger.error("discovery tick failed error=%s", error)
+            logger.error("discovery tick failed", exc_info=error)
         if self._refresh_deferred:
             self._refresh_ui()
         tick_ms = self._settings.poll_interval_seconds * 1000
@@ -1892,13 +1892,22 @@ class AppController:
             logger.warning("sandbox.sh not found on PATH, cannot delete %s", sandbox_name)
             return
         try:
-            subprocess.run(
+            result = subprocess.run(
                 [sandbox_sh, "--delete", sandbox_name],
                 capture_output=True,
+                text=True,
                 timeout=30,
                 creationflags=config.SUBPROCESS_FLAGS,
             )
-            logger.info("sandbox delete completed name=%s", sandbox_name)
+            if result.returncode != 0:
+                logger.warning(
+                    "sandbox delete failed name=%s rc=%d stderr=%s",
+                    sandbox_name,
+                    result.returncode,
+                    result.stderr.strip()[-500:],
+                )
+            else:
+                logger.info("sandbox delete completed name=%s", sandbox_name)
         except (OSError, subprocess.TimeoutExpired) as exc:
             logger.warning("sandbox delete failed name=%s error=%s", sandbox_name, exc)
 
@@ -1916,6 +1925,9 @@ class AppController:
         """
         sandbox_sh = shutil.which("sandbox.sh")
         if not sandbox_sh:
+            logger.warning(
+                "sandbox rename failed dir=%s: sandbox.sh not found on PATH", sandbox_dir
+            )
             self._root.after(0, self._show_rename_error, "sandbox.sh not found on PATH")
             return
         try:
@@ -1928,6 +1940,9 @@ class AppController:
                 creationflags=config.SUBPROCESS_FLAGS,
             )
         except OSError as exc:
+            logger.warning(
+                "sandbox rename failed dir=%s new=%s error=%s", sandbox_dir, new_name, exc
+            )
             self._root.after(0, self._show_rename_error, str(exc))
             return
         if result.returncode != 0:

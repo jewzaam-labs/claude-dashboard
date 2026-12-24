@@ -912,7 +912,12 @@ def list_terminal_shells(*, vscode_pid: int) -> list[TerminalShell]:
     except (psutil.NoSuchProcess, psutil.AccessDenied):
         return []
 
-    for child in parent.children(recursive=True):
+    try:
+        children = parent.children(recursive=True)
+    except (psutil.NoSuchProcess, psutil.AccessDenied):
+        return []
+
+    for child in children:
         try:
             if child.name() != "bash":
                 continue
