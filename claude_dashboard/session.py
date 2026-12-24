@@ -665,6 +665,9 @@ def read_sandbox_repos(*, sandbox_dir: str) -> list[str]:
         return []
     result = []
     for repo_name in repos:
+        # A repo is a direct child of the sandbox dir; reject names that escape it.
+        if repo_name in ("", ".", "..") or "/" in repo_name or "\\" in repo_name:
+            continue
         repo_dir = Path(sandbox_dir) / repo_name
         if repo_dir.is_dir():
             result.append(str(repo_dir))
