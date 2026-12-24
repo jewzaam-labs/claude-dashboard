@@ -667,10 +667,12 @@ def read_sandbox_repos(*, sandbox_dir: str) -> list[str]:
     for repo_name in repos:
         # A repo is a direct child of the sandbox dir; reject names that escape it.
         if repo_name in ("", ".", "..") or "/" in repo_name or "\\" in repo_name:
+            logger.warning("rejected manifest repo name=%r manifest=%s", repo_name, manifest)
             continue
         repo_dir = Path(sandbox_dir) / repo_name
         # Drive-qualified names ("C:foo") replace the base on Windows; require a direct child.
         if repo_dir.parent != Path(sandbox_dir) or repo_dir.name != repo_name:
+            logger.warning("rejected manifest repo name=%r manifest=%s", repo_name, manifest)
             continue
         if repo_dir.is_dir():
             result.append(str(repo_dir))
