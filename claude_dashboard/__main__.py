@@ -18,8 +18,16 @@ def _is_already_running() -> bool:
     """Check if another dashboard instance is running via PID file lock."""
     pid_path = config.PID_FILE
     pid_path.parent.mkdir(parents=True, exist_ok=True)
+    logger = logging.getLogger(__name__)
     try:
         fd = os.open(str(pid_path), os.O_CREAT | os.O_RDWR, 0o644)
+    except OSError:
+        # Not a lock conflict (permissions, full or read-only disk): say why and run anyway.
+        logger.error(
+            "cannot open PID file %s; single-instance lock disabled", pid_path, exc_info=True
+        )
+        return False
+    try:
         if config.IS_WINDOWS:
             import msvcrt
 
@@ -32,8 +40,16 @@ def _is_already_running() -> bool:
         os.truncate(fd, len(str(os.getpid())))
         _is_already_running._lock_fd = fd  # type: ignore[attr-defined]
         return False
-    except OSError:
+    except (BlockingIOError, PermissionError):
+        # flock(LOCK_NB) raises BlockingIOError, msvcrt.locking a PermissionError.
+        os.close(fd)
         return True
+    except OSError:
+        logger.error(
+            "cannot lock PID file %s; single-instance lock disabled", pid_path, exc_info=True
+        )
+        os.close(fd)
+        return False
 
 
 def _send_toggle(*, search: bool = False) -> int:
@@ -50,6 +66,8 @@ def _send_toggle(*, search: bool = False) -> int:
 
     try:
         pid = int(config.PID_FILE.read_text(encoding="utf-8").strip())
+        if pid <= 1:  # os.kill(0) / os.kill(-1) would signal whole process groups
+            raise ValueError(f"invalid pid {pid}")
         # SIGUSR1/2 exist only on POSIX; the IS_WINDOWS guard above returns first.
         sig = signal.SIGUSR2 if search else signal.SIGUSR1  # type: ignore[attr-defined]
         os.kill(pid, sig)
@@ -158,7 +176,7 @@ def main():
         try:
             ctypes.windll.shcore.SetProcessDpiAwareness(1)
         except Exception:
-            pass
+            logging.getLogger(__name__).warning("SetProcessDpiAwareness failed", exc_info=True)
 
     from claude_dashboard.controller import AppController
 
