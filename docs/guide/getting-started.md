@@ -31,20 +31,9 @@ cd claude-dashboard
 make install-dev
 ```
 
-## Configure Hooks
+## Configure State Source
 
-The dashboard receives session state updates via Claude Code command hooks. This step is **required** for the dashboard to function:
-
-```bash
-make install-hooks
-```
-
-This does two things:
-
-1. Copies the hook relay script (`hook_relay.py`) to `~/.claude/claude-dashboard/scripts/`
-2. Deep-merges hook configuration into `~/.claude/settings.json`
-
-The hooks configure Claude Code to POST events (tool use, permission requests, session end, etc.) to `http://localhost:17384/hook`. If the dashboard isn't running, the POST silently fails and Claude continues normally.
+The dashboard reads session state from Prometheus metrics derived from Claude Code's native OTEL events (collector, Loki and recording rules from claude-otel-stack). No hooks are installed. Point it at your Prometheus with the `prometheus_url` setting (default `http://localhost:9090`) or the `PROMETHEUS_URL` environment variable. Until the first metric for a session arrives, that session shows Unknown.
 
 ## Global Gitignore
 

@@ -84,5 +84,5 @@ test-mutation: install-dev  ## Run mutation testing (not part of check — local
 test-mutation-report: $(PYTHON)  ## Show results of last mutation run
 	$(PYTHON) -m mutmut results
 
-test-complexity: install-dev  ## Check cyclomatic complexity (xenon, max-absolute C)
+test-complexity: install-dev  ## Check cyclomatic complexity (xenon, max-absolute B)
 	$(PYTHON) -m xenon $(PACKAGE_NAME) --max-absolute B --max-modules B --max-average A
