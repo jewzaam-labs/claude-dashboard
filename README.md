@@ -18,7 +18,6 @@ Claude Dashboard shows a persistent, low-profile window with one row per session
 
 ```bash
 pip install git+https://github.com/jewzaam/claude-dashboard.git
-make install-hooks   # Required — configures Claude Code command hooks
 claude-dashboard     # Or: make run (with debug logging)
 ```
 
