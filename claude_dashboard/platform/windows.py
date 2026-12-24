@@ -382,14 +382,13 @@ def foreground_window_windows(container: ContainerInfo, *, cwd: str = "") -> boo
 
     fg_before = _get_foreground_info()
     logger.info(
-        "foreground start container=%s pid=%d hwnd=%d cwd=%s fg_before=(hwnd=%d,pid=%d,title=%r)",
+        "foreground start container=%s pid=%d hwnd=%d cwd=%s fg_before=(hwnd=%d,pid=%d)",
         container.container_type.value,
         container.process_pid,
         container.window_handle,
         cwd,
         fg_before[0],
         fg_before[2],
-        fg_before[1][:80],
     )
 
     # Treat UNKNOWN containers as VS Code candidates — sessions hosted outside
@@ -406,8 +405,8 @@ def foreground_window_windows(container: ContainerInfo, *, cwd: str = "") -> boo
     if vscode_candidate:
         vscode_windows = enumerate_vscode_windows()
         logger.info("vscode windows open count=%d", len(vscode_windows))
-        for hwnd, pid, title in vscode_windows:
-            logger.info("  vscode hwnd=%d pid=%d title=%r", hwnd, pid, title[:120])
+        for hwnd, pid, _title in vscode_windows:
+            logger.info("  vscode hwnd=%d pid=%d", hwnd, pid)
 
     if vscode_candidate and cwd:
         if _foreground_vscode_cli(cwd):
@@ -461,5 +460,5 @@ def _foreground_hwnd(hwnd: int) -> bool:
 
 def log_foreground_state(label: str) -> None:
     """Log the current foreground window — used by controller for post-click checks."""
-    hwnd, title, pid = _get_foreground_info()
-    logger.info("foreground %s hwnd=%d pid=%d title=%r", label, hwnd, pid, title[:120])
+    hwnd, _title, pid = _get_foreground_info()
+    logger.info("foreground %s hwnd=%d pid=%d", label, hwnd, pid)

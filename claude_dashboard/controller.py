@@ -1517,9 +1517,9 @@ class AppController:
                     text = f"[{entry.remote_host}] {text}"
                 entry.last_prompt = text
                 logger.debug(
-                    "last_prompts: pid=%d prompt=%s",
+                    "last_prompts: pid=%d prompt_len=%d",
                     pid,
-                    text[:60] if text else "(empty)",
+                    len(text),
                 )
 
     def _match_sandbox(self, state: "SessionState") -> int | None:
