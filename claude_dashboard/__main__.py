@@ -50,7 +50,9 @@ def _send_toggle(*, search: bool = False) -> int:
 
     try:
         pid = int(config.PID_FILE.read_text(encoding="utf-8").strip())
-        os.kill(pid, signal.SIGUSR2 if search else signal.SIGUSR1)
+        # SIGUSR1/2 exist only on POSIX; the IS_WINDOWS guard above returns first.
+        sig = signal.SIGUSR2 if search else signal.SIGUSR1  # type: ignore[attr-defined]
+        os.kill(pid, sig)
     except (OSError, ValueError) as exc:
         print(f"ERROR: no running dashboard for {flag}: {exc}", file=sys.stderr)
         return EXIT_ERROR
