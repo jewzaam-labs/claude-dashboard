@@ -1,7 +1,7 @@
 # Agent Awareness Implementation Plan
 
 **Branch**: `003-agent-awareness` | **Date**: 2026-03-24 | **Spec**: `spec.md`
-**Constitution**: `.specify/memory/constitution.md`
+**Constitution**: `docs/constitution.md`
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
