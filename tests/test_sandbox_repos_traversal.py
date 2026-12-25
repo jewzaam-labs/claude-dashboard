@@ -44,3 +44,13 @@ def test_rejected_drive_relative_name_is_logged(tmp_path, caplog):
     with caplog.at_level("WARNING", logger="claude_dashboard.session"):
         read_sandbox_repos(sandbox_dir=str(sandbox))
     assert [r.args[0] for r in caplog.records] == ["C:foo"]
+
+
+def test_rejected_name_is_logged_once(tmp_path, caplog):
+    sandbox = tmp_path / "sb"
+    sandbox.mkdir()
+    (sandbox / "manifest.json").write_text(json.dumps({"repos": {"../outside": {}}}))
+    with caplog.at_level("WARNING", logger="claude_dashboard.session"):
+        read_sandbox_repos(sandbox_dir=str(sandbox))
+        read_sandbox_repos(sandbox_dir=str(sandbox))
+    assert len(caplog.records) == 1

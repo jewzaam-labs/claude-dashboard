@@ -653,6 +653,18 @@ _GIT_STATUS_PRIORITY = {
 SANDBOXES_DIR = Path.home() / "sandboxes"
 
 
+# Rejections already logged; read_sandbox_repos runs every tick, so log each pair once.
+_rejected_repos_logged: set[tuple[str, str]] = set()
+
+
+def _warn_rejected_repo(*, manifest: Path, repo_name: str) -> None:
+    key = (str(manifest), repo_name)
+    if key in _rejected_repos_logged:
+        return
+    _rejected_repos_logged.add(key)
+    logger.warning("rejected manifest repo name=%r manifest=%s", repo_name, manifest)
+
+
 def read_sandbox_repos(*, sandbox_dir: str) -> list[str]:
     """Read manifest.json and return paths to repo subdirs that exist."""
     manifest = Path(sandbox_dir) / "manifest.json"
@@ -667,12 +679,12 @@ def read_sandbox_repos(*, sandbox_dir: str) -> list[str]:
     for repo_name in repos:
         # A repo is a direct child of the sandbox dir; reject names that escape it.
         if repo_name in ("", ".", "..") or "/" in repo_name or "\\" in repo_name:
-            logger.warning("rejected manifest repo name=%r manifest=%s", repo_name, manifest)
+            _warn_rejected_repo(manifest=manifest, repo_name=repo_name)
             continue
         repo_dir = Path(sandbox_dir) / repo_name
         # Drive-qualified names ("C:foo") replace the base on Windows; require a direct child.
         if repo_dir.parent != Path(sandbox_dir) or repo_dir.name != repo_name:
-            logger.warning("rejected manifest repo name=%r manifest=%s", repo_name, manifest)
+            _warn_rejected_repo(manifest=manifest, repo_name=repo_name)
             continue
         if repo_dir.is_dir():
             result.append(str(repo_dir))
