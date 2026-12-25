@@ -33,4 +33,4 @@
 
 - `pystray` and `generate_icon_image()` are mentioned in Assumptions — these reference the existing system context, not implementation decisions for the new feature. Acceptable.
 - "16x16 pixel" in FR-005 is a constraint/target size, not an implementation detail.
-- All items pass. Spec is ready for `/speckit.clarify` or `/speckit.plan`.
+- All items pass. Spec is ready for planning.
